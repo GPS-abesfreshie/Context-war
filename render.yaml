@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: context-war
+    runtime: node
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /health

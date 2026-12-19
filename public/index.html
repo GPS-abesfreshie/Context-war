@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Shortlisting Desk</title>
+<meta name="description" content="Check whether a student qualifies for a campus placement drive, with the records that prove it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --iron:#161b20; --gunmetal:#1e252c; --plate:#29323a; --plate-hi:#35404a; --steel:#aab5be; --steel-dim:#7d8993;
+  --brass:#c39a45; --brass-deep:#8a6a2a; --verdigris:#4fa595; --brick:#c0503f; --amber:#e0a93e; --ink:#e9edf0;
+  --disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --body:"Barlow","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:
+  radial-gradient(1200px 500px at 85% -10%,rgba(195,154,69,.10),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),var(--iron);
+  color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;min-height:100vh}
+a{color:var(--brass)}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:22px clamp(16px,4vw,48px);border-bottom:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.05);background:linear-gradient(var(--gunmetal),var(--iron))}
+.gears{width:118px;height:84px;flex:none}
+header h1{margin:0;font-family:var(--disp);font-weight:700;font-size:clamp(28px,4.2vw,44px);line-height:1;letter-spacing:.01em}
+header p{margin:6px 0 0;color:var(--steel);max-width:62ch}
+.hdr-links{margin-left:auto;display:flex;gap:16px;font-size:14px;white-space:nowrap}
+
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:24px clamp(16px,4vw,48px) 56px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:1fr}.hdr-links{display:none}}
+
+.panel{background:linear-gradient(var(--plate),var(--gunmetal));border:1px solid #0b0e11;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.35);position:relative}
+.panel>h2{margin:0;padding:14px 20px 12px;font-family:var(--disp);font-size:24px;font-weight:600;letter-spacing:.02em;border-bottom:1px solid #0b0e11;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.rivet{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9dfe3,#6b757e 55%,#2a3036);box-shadow:0 1px 1px rgba(0,0,0,.6)}
+.rivet.a{top:9px;right:10px}.rivet.b{bottom:9px;right:10px}.rivet.c{bottom:9px;left:10px}
+.body{padding:18px 20px 22px}
+
+label.f{display:block;font-weight:500;color:var(--steel);font-size:14px;margin-bottom:5px}
+.fld{width:100%;background:#12171b;border:1px solid #070a0c;border-radius:4px;padding:9px 11px;box-shadow:inset 0 2px 5px rgba(0,0,0,.55)}
+.row2{display:grid;grid-template-columns:150px 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}.gears{width:64px;height:46px}header{gap:12px;padding:16px}.card{grid-template-columns:46px 1fr auto;padding-left:20px}}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.toolbar h3{margin:0 auto 0 0;font-family:var(--disp);font-size:20px;font-weight:600}
+.btn{background:linear-gradient(var(--plate-hi),var(--plate));border:1px solid #0b0e11;border-radius:4px;padding:7px 13px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #0b0e11;font-weight:500}
+.btn:hover{background:linear-gradient(#3e4b57,#2e3841)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+select.btn{padding-right:8px}
+
+.tabs{display:inline-flex;border:1px solid #070a0c;border-radius:4px;overflow:hidden}
+.tabs button{border:0;background:#12171b;padding:6px 12px;cursor:pointer;color:var(--steel)}
+.tabs button[aria-pressed=true]{background:var(--brass);color:#1a1405;font-weight:600}
+
+/* punched-card record rows */
+#cards{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;padding-right:4px}
+.card{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:start;background:#d8d2c0;color:#23201a;border-radius:3px;padding:8px 10px 8px 14px;position:relative;border-left:10px solid #bdb59d;
+  background-image:radial-gradient(circle,#2a2a2a 0 2.2px,transparent 2.6px);background-size:10px 14px;background-repeat:repeat-y;background-position:-5px 6px;border-left:0;padding-left:22px}
+.card input,.card textarea{background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.25);border-radius:3px;color:#1c1912;padding:5px 7px;width:100%;resize:none;overflow:hidden}
+.card input{font-family:var(--mono);font-weight:600;text-align:center;padding:5px 2px}
+.card textarea{min-height:36px;font-size:15px}
+.card .x{background:none;border:0;cursor:pointer;color:#6b6350;font-size:20px;line-height:1;padding:2px 6px}
+.card .x:hover{color:#8f2f22}
+.card .tag{grid-column:2/4;font-size:13px;font-weight:600;display:none}
+.card[data-role]{transition:box-shadow .25s,opacity .25s}
+.card[data-role] .tag{display:block}
+.card[data-role=final-policy],.card[data-role=record],.card[data-role=correction]{box-shadow:inset 6px 0 0 var(--verdigris)}
+.card[data-role=draft-policy],.card[data-role=superseded],.card[data-role=unofficial]{box-shadow:inset 6px 0 0 var(--brick);opacity:.78}
+.card[data-role=other-student],.card[data-role=other-drive]{box-shadow:inset 6px 0 0 #7c7a72;opacity:.6}
+.card.cited{outline:3px solid var(--brass);outline-offset:-1px}
+.card .stamp{display:none}
+.card.cited .stamp{display:inline-block;margin-left:8px;padding:0 7px;border:2px solid #7a5a16;color:#7a5a16;border-radius:3px;font-weight:700;transform:rotate(-3deg);background:rgba(255,255,255,.35)}
+textarea.json{min-height:420px;font-family:var(--mono);font-size:13px}
+
+/* control column */
+.right{display:flex;flex-direction:column;gap:24px}
+.controls{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
+.controls p{margin:0;color:var(--steel)}
+.controls strong{color:var(--ink)}
+#lever{background:none;border:0;padding:0;cursor:pointer;width:118px;height:190px;position:relative}
+#lever svg{width:100%;height:100%;overflow:visible}
+#arm{transform-origin:59px 150px;transition:transform .55s cubic-bezier(.5,0,.2,1)}
+#lever[aria-busy=true] #arm,#lever.pulled #arm{transform:rotate(-62deg)}
+#lever:hover #arm{transform:rotate(-8deg)}
+#lever[aria-busy=true]:hover #arm{transform:rotate(-62deg)}
+
+.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.lamp{background:#12171b;border:1px solid #070a0c;border-radius:6px;padding:14px 8px 10px;text-align:center;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.lamp i{display:block;width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:radial-gradient(circle at 35% 30%,#555,#262b30 60%,#14181b);border:3px solid #3b454e;box-shadow:inset 0 -3px 6px rgba(0,0,0,.5);transition:all .4s}
+.lamp span{font-family:var(--disp);font-weight:600;font-size:17px;color:var(--steel-dim)}
+.lamp.on span{color:var(--ink)}
+.lamp[data-k=eligible].on i{background:radial-gradient(circle at 35% 30%,#bdf3e6,var(--verdigris) 55%,#1f5f54);box-shadow:0 0 22px 4px rgba(79,165,149,.65)}
+.lamp[data-k=ineligible].on i{background:radial-gradient(circle at 35% 30%,#ffc2b8,var(--brick) 55%,#6e2418);box-shadow:0 0 22px 4px rgba(192,80,63,.65)}
+.lamp[data-k=insufficient_info].on i{background:radial-gradient(circle at 35% 30%,#ffe6a8,var(--amber) 55%,#8a5f10);box-shadow:0 0 22px 4px rgba(224,169,62,.6)}
+
+.verdict{font-family:var(--disp);font-size:30px;font-weight:700;margin:0 0 4px}
+.sub{color:var(--steel);margin:0 0 14px}
+.ev{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ev li{display:grid;grid-template-columns:52px 1fr;gap:10px;background:#12171b;border:1px solid #070a0c;border-left:4px solid var(--brass);border-radius:4px;padding:8px 10px}
+.ev b{font-family:var(--mono);color:var(--brass)}
+.ev em{display:block;font-style:normal;font-size:13px;color:var(--steel-dim)}
+.tape{background:#0e1215;border:1px dashed #3b454e;border-radius:4px;padding:10px 12px;font-family:var(--mono);font-size:13px;color:#cfd8de;white-space:pre-wrap;margin:0 0 12px}
+.empty{color:var(--steel);margin:0}
+.err{color:#ffb4a8}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:#0e1215;border-radius:4px;padding:12px;overflow:auto;border:1px solid #070a0c}
+details summary{cursor:pointer;font-weight:600;color:var(--steel)}
+.how ol{padding-left:20px;margin:10px 0}
+footer{text-align:center;color:var(--steel-dim);padding:0 16px 36px;font-size:14px}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.g{transform-box:fill-box;transform-origin:center;animation:spin 22s linear infinite}
+.g.rev{animation-direction:reverse}
+body.run .g{animation-duration:1.6s}
+@media(prefers-reduced-motion:reduce){.g{animation:none}#arm{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="gears" id="hdrGears" viewBox="0 0 118 84" aria-hidden="true"></svg>
+  <div>
+    <h1>Placement shortlisting desk</h1>
+    <p>Pick a student and a drive, review the file, and pull the lever. The desk applies the current criteria, ignores drafts and unofficial messages, and shows the records behind its decision.</p>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="intake">
+    <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i>
+    <h2 id="intake">Candidate file</h2>
+    <div class="body">
+      <div class="toolbar">
+        <label for="sample" class="f" style="margin:0">Sample candidate</label>
+        <select id="sample" class="btn"></select>
+      </div>
+
+      <div id="formMode">
+        <div class="row2">
+          <div><label class="f" for="caseId">Reference</label><input id="caseId" class="fld" value="SL-2026-001"></div>
+          <div><label class="f" for="question">Screening question</label><input id="question" class="fld"></div>
+        </div>
+        <div class="toolbar"><h3>Documents in file</h3><span id="count" style="color:var(--steel)"></span><button class="btn" id="addCard">Add document</button></div>
+        <div id="cards"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="right">
+    <section class="panel" aria-labelledby="run">
+      <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i>
+      <h2 id="run">Screening</h2>
+      <div class="body controls">
+        <p><strong>Pull the lever to screen this candidate.</strong> The decision appears below, and each document on the left is tagged with how it was treated.</p>
+        <button id="lever" aria-label="Screen this candidate" title="Screen this candidate">
+          <svg viewBox="0 0 118 190">
+            <rect x="34" y="140" width="50" height="40" rx="5" fill="#35404a" stroke="#0b0e11"/>
+            <rect x="52" y="30" width="14" height="124" rx="7" fill="#12171b"/>
+            <g id="arm">
+              <rect x="54.5" y="20" width="9" height="136" rx="4.5" fill="url(#steel)" stroke="#0b0e11"/>
+              <circle cx="59" cy="18" r="15" fill="url(#brass)" stroke="#0b0e11"/>
+              <circle cx="54" cy="13" r="4" fill="#fff" opacity=".35"/>
+            </g>
+            <circle cx="59" cy="150" r="11" fill="#aab5be" stroke="#0b0e11"/><circle cx="59" cy="150" r="3.5" fill="#29323a"/>
+            <defs>
+              <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#7d8993"/><stop offset=".5" stop-color="#e3e8eb"/><stop offset="1" stop-color="#6b757e"/></linearGradient>
+              <radialGradient id="brass" cx=".35" cy=".3"><stop offset="0" stop-color="#f1d58e"/><stop offset=".6" stop-color="#c39a45"/><stop offset="1" stop-color="#6f5220"/></radialGradient>
+            </defs>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="out" aria-live="polite">
+      <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i>
+      <h2 id="out">Shortlisting decision</h2>
+      <div class="body">
+        <div class="lamps">
+          <div class="lamp" data-k="eligible"><i></i><span>Shortlisted</span></div>
+          <div class="lamp" data-k="ineligible"><i></i><span>Not eligible</span></div>
+          <div class="lamp" data-k="insufficient_info"><i></i><span>Needs review</span></div>
+        </div>
+        <div id="result"><p class="empty">No candidate screened yet. Pick a sample candidate, then pull the lever.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Campus Placement Office · Shortlisting desk</footer>
+
+<script>
+/* ---------- gears ---------- */
+function gearPath(cx, cy, teeth, ro, ri, hole) {
+  const step = (Math.PI * 2) / teeth; let d = '';
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step, pts = [[ri, a], [ro, a + step * .18], [ro, a + step * .45], [ri, a + step * .63]];
+    pts.forEach(([r, ang], j) => { d += (i === 0 && j === 0 ? 'M' : 'L') + (cx + r * Math.cos(ang)).toFixed(1) + ' ' + (cy + r * Math.sin(ang)).toFixed(1) + ' '; });
+  }
+  d += 'Z M' + (cx + hole) + ' ' + cy + ' a' + hole + ' ' + hole + ' 0 1 0 ' + (-2 * hole) + ' 0 a' + hole + ' ' + hole + ' 0 1 0 ' + (2 * hole) + ' 0Z';
+  return d;
+}
+document.getElementById('hdrGears').innerHTML =
+  '<g class="g"><path fill-rule="evenodd" fill="#c39a45" stroke="#0b0e11" d="' + gearPath(40, 44, 12, 36, 29, 9) + '"/></g>' +
+  '<g class="g rev"><path fill-rule="evenodd" fill="#aab5be" stroke="#0b0e11" d="' + gearPath(95, 28, 8, 22, 17, 6) + '"/></g>' +
+  '<g class="g rev"><path fill-rule="evenodd" fill="#7d8993" stroke="#0b0e11" d="' + gearPath(92, 68, 7, 14, 10.5, 4) + '"/></g>';
+
+/* ---------- sample cases ---------- */
+const mk = (...t) => t.map((text, i) => ({ id: 'D' + (i + 1), text }));
+const SAMPLES = {
+  'Asha Verma · Nexa drive': { ref: 'SL-2026-001', q: 'Does Asha Verma qualify for the Nexa drive?', docs: mk(
+    'Final policy, Nexa drive: requires a CGPA of at least 7.0 and zero active backlogs.',
+    'Draft policy, Nexa drive: requires a CGPA of at least 7.5.',
+    'Final policy, Orbit drive: requires a CGPA of at least 8.0.',
+    'Official transcript: Asha Verma has a CGPA of 7.2.',
+    'Registrar record: Asha Verma has no active backlogs.',
+    'Asha Verma is the captain of the debate club.',
+    'Official transcript: Rohan Mehta has a CGPA of 6.1.') },
+  'Rohan Mehta · Orbit drive': { ref: 'SL-2026-002', q: 'Does Rohan Mehta qualify for the Orbit drive?', docs: mk(
+    'Final policy, Orbit drive: requires a CGPA of at least 8.0 and at most 1 active backlog.',
+    'Final policy, Nexa drive: requires a CGPA of at least 7.0.',
+    'Official transcript: Rohan Mehta has a CGPA of 7.6.',
+    'Registrar record: Rohan Mehta has no active backlogs.',
+    'WhatsApp message: Rohan Mehta says his CGPA is 8.2 after revaluation.',
+    'Official transcript: Asha Verma has a CGPA of 7.2.') },
+  'Priya Nair · Nexa drive': { ref: 'SL-2026-003', q: 'Does Priya Nair qualify for the Nexa drive?', docs: mk(
+    'Final policy, Nexa drive: requires a CGPA of at least 7.0 and zero active backlogs.',
+    'Official transcript (12 Jan 2026): Priya Nair has a CGPA of 6.6.',
+    'Official correction (3 Feb 2026) corrects D2: Priya Nair CGPA was recorded as 6.6; the correct value is 7.3.',
+    'Registrar record: Priya Nair has no active backlogs.',
+    'Final policy, Helix drive: requires a CGPA of at least 7.5.') },
+  'Karan Singh · Helix drive': { ref: 'SL-2026-004', q: 'Does Karan Singh qualify for the Helix drive?', docs: mk(
+    'Final policy, Helix drive: requires a CGPA of at least 6.5 and at most 1 active backlog.',
+    'Final policy, Nexa drive: requires a CGPA of at least 7.0 and zero active backlogs.',
+    'Official transcript: Karan Singh has a CGPA of 7.4.',
+    'Registrar record: Karan Singh has 2 active backlogs.',
+    'Karan Singh volunteers at the campus radio station.') },
+  'Meera Iyer · Vertex drive': { ref: 'SL-2026-005', q: 'Does Meera Iyer qualify for the Vertex drive?', docs: mk(
+    'Final policy, Vertex drive: requires a CGPA of at least 7.5 and zero active backlogs.',
+    'Final policy, Orbit drive: requires a CGPA of at least 8.0.',
+    'Official transcript: Meera Iyer has a CGPA of 8.1.',
+    'Registrar record: Ananya Rao has no active backlogs.') },
+  'Sana Khan · Orbit drive': { ref: 'SL-2026-006', q: 'Does Sana Khan qualify for the Orbit drive?', docs: mk(
+    'Final policy, Orbit drive: requires a CGPA of at least 8.0.',
+    'Final policy, Nexa drive: requires a CGPA of at least 7.0.',
+    'Official transcript: Sana Khan has a CGPA of 8.3.',
+    'Registrar record: Sana Khan has a CGPA of 7.7.') },
+  'Dev Patel · Nexa drive': { ref: 'SL-2026-007', q: 'Does Dev Patel qualify for the Nexa drive?', docs: mk(
+    'Final policy, Nexa drive: open to CSE, IT and ECE students with a CGPA of at least 7.0.',
+    'Final policy, Helix drive: open to Mechanical and Civil students with a CGPA of at least 6.5.',
+    'Official record: Dev Patel, branch: Mechanical Engineering. CGPA 8.1.') },
+  'Isha Rao · Helix drive': { ref: 'SL-2026-008', q: 'Does Isha Rao qualify for the Helix drive?', docs: mk(
+    'Final policy (1 Aug 2026), Helix drive: requires a CGPA of at least 8.0.',
+    'Final policy (1 Oct 2026), Helix drive, supersedes D1: requires a CGPA of at least 7.0.',
+    'Official transcript: Isha Rao has a CGPA of 7.4.',
+    'Registrar record: Isha Rao has no active backlogs.') },
+};
+
+/* ---------- state ---------- */
+const $ = (id) => document.getElementById(id);
+const cards = $('cards');
+
+const ROLE = {
+  'final-policy': 'Current criteria', 'draft-policy': 'Draft criteria, not applied', superseded: 'Replaced, not applied',
+  unofficial: 'Unofficial message, not applied', correction: 'Official correction', record: 'Official record',
+  'other-student': 'Another student', 'other-drive': 'Another drive',
+};
+
+function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function addCard(id = '', text = '') {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = '<input aria-label="Record ID" maxlength="12"><textarea aria-label="Record text" rows="1"></textarea><button class="x" aria-label="Remove record" title="Remove">×</button><div class="tag"></div>';
+  const [i, t, x] = [el.querySelector('input'), el.querySelector('textarea'), el.querySelector('.x')];
+  i.value = id; t.value = text;
+  t.addEventListener('input', () => grow(t));
+  x.addEventListener('click', () => { el.remove(); count(); });
+  cards.appendChild(el); grow(t); count();
+  return el;
+}
+function count() { $('count').textContent = cards.children.length + ' loaded'; }
+function load(name) {
+  const s = SAMPLES[name]; if (!s) return;
+  $('question').value = s.q; $('caseId').value = s.ref; cards.innerHTML = '';
+  s.docs.forEach((d) => addCard(d.id, d.text));
+  document.querySelectorAll('.card textarea').forEach(grow);
+  clearResult();
+}
+function clearResult() {
+  document.querySelectorAll('.lamp').forEach((l) => l.classList.remove('on'));
+  document.querySelectorAll('.card').forEach((c) => { c.removeAttribute('data-role'); c.classList.remove('cited'); c.querySelector('.tag').innerHTML = ''; });
+  $('lever').classList.remove('pulled');
+  $('result').innerHTML = '<p class="empty">No candidate screened yet. Pull the lever to screen.</p>';
+}
+function readForm() {
+  const documents = [...cards.children].map((c) => ({ id: c.querySelector('input').value.trim(), text: c.querySelector('textarea').value.trim() })).filter((d) => d.id || d.text);
+  return { case_id: $('caseId').value.trim() || undefined, question: $('question').value.trim(), documents };
+}
+
+/* ---------- run ---------- */
+const TITLES = { eligible: 'Shortlisted', ineligible: 'Not eligible', insufficient_info: 'Needs review' };
+const SUBS = {
+  eligible: 'Meets every current criterion for this drive, based on official records.',
+  ineligible: 'Fails a current criterion for this drive, which is enough to rule the student out.',
+  insufficient_info: 'Cannot be decided yet: an official record is missing or two official records disagree.',
+};
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function run() {
+  const lever = $('lever');
+  if (lever.getAttribute('aria-busy') === 'true') return;
+  const payload = readForm();
+  if (!payload.documents || !payload.documents.length) { $('result').innerHTML = '<p class="err">Add at least one document, then screen again.</p>'; return; }
+  payload.explain = true;
+  clearResult();
+  lever.setAttribute('aria-busy', 'true'); document.body.classList.add('run');
+  $('result').innerHTML = '<p class="empty">Gears turning…</p>';
+  const started = Date.now();
+  try {
+    const res = await fetch('/api/context-war', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    const out = await res.json();
+    await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
+    if (!res.ok) throw new Error(out.error || 'Request failed');
+    show(out, payload);
+  } catch (e) {
+    $('result').innerHTML = '<p class="err">The run failed: ' + esc(e.message) + '. Check the records and try again.</p>';
+  } finally {
+    lever.removeAttribute('aria-busy'); lever.classList.add('pulled'); document.body.classList.remove('run');
+  }
+}
+
+function show(out, payload) {
+  document.querySelector('.lamp[data-k="' + out.decision + '"]').classList.add('on');
+  const textOf = Object.fromEntries(payload.documents.map((d) => [d.id, d.text]));
+  const roleOf = Object.fromEntries((out.trace || []).map((t) => [t.id, t.role]));
+  [...cards.children].forEach((c) => {
+    const id = c.querySelector('input').value.trim(), role = roleOf[id];
+    if (!role) return;
+    c.dataset.role = role;
+    const cited = out.evidence.includes(id);
+    c.classList.toggle('cited', cited);
+    const idle = !cited && (role === 'record' || role === 'correction');
+    c.querySelector('.tag').innerHTML = esc((ROLE[role] || role) + (idle ? ', not needed' : '')) + (cited ? '<span class="stamp">Cited</span>' : '');
+  });
+  const ev = out.evidence.map((id) => '<li><b>' + esc(id) + '</b><div>' + esc(textOf[id] || '') + '<em>' + esc(ROLE[roleOf[id]] || '') + '</em></div></li>').join('');
+  $('result').innerHTML =
+    '<p class="verdict">' + TITLES[out.decision] + '</p><p class="sub">' + SUBS[out.decision] + '</p>' +
+    '<ul class="ev">' + ev + '</ul>' +
+    '<details><summary>Decision notes</summary><pre class="tape">' + esc((out.reasoning || []).join('\n')) + '</pre></details>';
+}
+
+$('lever').addEventListener('click', run);
+$('addCard').addEventListener('click', () => { const c = addCard('D' + (cards.children.length + 1)); c.querySelector('textarea').focus(); });
+const sel = $('sample');
+Object.keys(SAMPLES).forEach((k) => sel.add(new Option(k, k)));
+sel.addEventListener('change', () => load(sel.value));
+load(Object.keys(SAMPLES)[0]);
+</script>
+</body>
+</html>

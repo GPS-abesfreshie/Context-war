@@ -1,0 +1,9 @@
+{
+  "name": "context-war",
+  "version": "1.0.0",
+  "description": "Placement Eligibility Engine — decides eligible / ineligible / insufficient_info and cites the smallest proving record set.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/run.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
