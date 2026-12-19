@@ -11,7 +11,7 @@ whether a student qualifies for a drive and cites **the fewest records (never mo
 
 ```bash
 npm start            # http://localhost:3000
-npm test             # 12 reasoning cases
+npm test              # 12 reasoning cases
 ```
 
 ## API
